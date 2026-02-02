@@ -1,0 +1,104 @@
+local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
+
+local SHIRT_ID = "rbxassetid://300169815"
+local PANTS_ID = "rbxassetid://300169434"
+local SOUND_ID = "rbxassetid://136247552074672"
+local FRAME_DELAY = 0.1
+
+local FRAMES = {
+    "rbxassetid://18208966289",
+    "rbxassetid://18208968766",
+    "rbxassetid://18208973442",
+    "rbxassetid://18208975979",
+    "rbxassetid://18208978431",
+    "rbxassetid://18208980927",
+    "rbxassetid://18208983009",
+}
+
+local SKY_SIDES = {
+    "SkyboxBk",
+    "SkyboxDn",
+    "SkyboxFt",
+    "SkyboxLf",
+    "SkyboxRt",
+    "SkyboxUp",
+}
+
+
+local sound = Instance.new("Sound")
+sound.SoundId = SOUND_ID
+sound.PlaybackSpeed = 0.2
+sound.Volume = 1
+sound.Looped = true
+sound.Parent = workspace
+sound:Play()
+
+
+sound.Ended:Connect(function()
+    sound:Play()
+end)
+
+
+Lighting.TimeOfDay = "00:00:00"
+Lighting.Brightness = 2
+Lighting.Ambient = Color3.fromRGB(40, 40, 50)
+Lighting.OutdoorAmbient = Color3.fromRGB(30, 30, 40)
+
+
+for _, v in ipairs(Lighting:GetChildren()) do
+    if v:IsA("Sky") then
+        v:Destroy()
+    end
+end
+
+local sky = Instance.new("Sky")
+sky.Parent = Lighting
+
+
+task.spawn(function()
+    while true do
+        for _, frameId in ipairs(FRAMES) do
+            for _, side in ipairs(SKY_SIDES) do
+                sky[side] = frameId
+            end
+            task.wait(FRAME_DELAY)
+        end
+    end
+end)
+
+
+for _, player in ipairs(Players:GetPlayers()) do
+    local character = player.Character
+    if not character then continue end
+
+
+    for _, item in ipairs(character:GetChildren()) do
+        if item:IsA("Accessory") then
+            item:Destroy()
+        end
+    end
+
+    local head = character:FindFirstChild("Head")
+    if head then
+        head.Transparency = 1
+        for _, child in ipairs(head:GetChildren()) do
+            if child:IsA("Decal") or child:IsA("SpecialMesh") then
+                child:Destroy()
+            end
+        end
+    end
+
+
+    local shirt = character:FindFirstChildOfClass("Shirt")
+    if shirt then shirt:Destroy() end
+    shirt = Instance.new("Shirt")
+    shirt.ShirtTemplate = SHIRT_ID
+    shirt.Parent = character
+
+    local pants = character:FindFirstChildOfClass("Pants")
+    if pants then pants:Destroy() end
+    pants = Instance.new("Pants")
+    pants.PantsTemplate = PANTS_ID
+    pants.Parent = character
+end
